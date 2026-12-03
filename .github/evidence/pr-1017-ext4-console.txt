@@ -1,0 +1,22 @@
+Linux 6.18.66-0-virt
+/dev/vda /mnt ext4 rw,relatime 0 0
+/mnt/sensitive FS_CASEFOLD_FL=False
+/mnt/insensitive FS_CASEFOLD_FL=True
+head=7f94c7c371e4974a2ac10ee4f531d23db356cfdf python=3.12.16 git version 2.56.1
+warning: templates not found in /usr/local/share/git-core/templates
+volume=/mnt/sensitive/probe case_sensitive=True native_paths=True
+PASS small-first fixture_commit=c5cf62bea79e490d579e63361e165fb495cbc02f result=both files restored
+  Model.bin: bytes=5 sha256=81db8ebbbbc69c6c6ad4a6aa92b76e0c08af547da236b9e2c9dbe1d8285a8130 mode=0444
+  model.bin: bytes=8388609 sha256=7b9164ec75c3b6f6b0269143da189012fd3f238a10ff5e04c3e0748674d6af15 mode=0444
+PASS large-first fixture_commit=7064faa3d34c7e927fd5add454a167add8a10867 result=both files restored
+  Model.bin: bytes=8388609 sha256=7b9164ec75c3b6f6b0269143da189012fd3f238a10ff5e04c3e0748674d6af15 mode=0444
+  model.bin: bytes=5 sha256=81db8ebbbbc69c6c6ad4a6aa92b76e0c08af547da236b9e2c9dbe1d8285a8130 mode=0444
+head=7f94c7c371e4974a2ac10ee4f531d23db356cfdf python=3.12.16 git version 2.56.1
+warning: templates not found in /usr/local/share/git-core/templates
+volume=/mnt/insensitive/probe case_sensitive=False native_paths=True
+PASS small-first fixture_commit=22fcbe8d0e397015e857a004cd9082c6f91c3c4b result=FileExistsError(errno=17)
+  Model.bin: bytes=5 sha256=81db8ebbbbc69c6c6ad4a6aa92b76e0c08af547da236b9e2c9dbe1d8285a8130 mode=0444
+PASS large-first fixture_commit=6df369948ec2bf423206daee3cf60bb26add4ac5 result=FileExistsError(errno=17)
+  Model.bin: bytes=8388609 sha256=7b9164ec75c3b6f6b0269143da189012fd3f238a10ff5e04c3e0748674d6af15 mode=0444
+NATIVE EXT4 PROBE PASSED
+[   12.966384] reboot: Power down
