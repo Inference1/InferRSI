@@ -2,7 +2,8 @@ name: PR 1017 native snapshot collision evidence
 
 on:
   push:
-    branches: [evidence/pr-1017-native-collision-7f94c7c]
+    branches: ["evidence/pr-1017-native-collision-7f94c7c*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -39,7 +40,7 @@ jobs:
           workspace="$PWD"
           for mode in insensitive sensitive; do
             filesystem=APFS
-            if [ "$mode" = sensitive ]; then filesystem=APFSX; fi
+            if [ "$mode" = sensitive ]; then filesystem="Case-sensitive APFS"; fi
             mountpoint="$RUNNER_TEMP/pr-1017-$mode"
             disk="$RUNNER_TEMP/pr-1017-$mode.dmg"
             mkdir -p "$mountpoint"
