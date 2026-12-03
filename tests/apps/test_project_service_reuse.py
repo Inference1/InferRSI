@@ -124,7 +124,6 @@ def guarded_start(campaign, *, max_age=300, max_rounds=7, legacy=False):
     (protocol / "short_check.py").write_text('''
 import json
 import os
-import os
 import runpy
 import sys
 from pathlib import Path
