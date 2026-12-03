@@ -1,0 +1,62 @@
+name: PR 1017 native snapshot collision evidence
+
+on:
+  push:
+    branches: [evidence/pr-1017-native-collision-7f94c7c]
+
+permissions:
+  contents: read
+
+jobs:
+  native-collision:
+    name: Native collision (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: InferMatrixLab/InferRSI
+          ref: 7f94c7c371e4974a2ac10ee4f531d23db356cfdf
+          path: pr-head
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install the exact PR revision
+        run: python -m pip install ./pr-head
+      - name: Restore both orders on case-insensitive and case-sensitive APFS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          workspace="$PWD"
+          for mode in insensitive sensitive; do
+            filesystem=APFS
+            if [ "$mode" = sensitive ]; then filesystem=APFSX; fi
+            mountpoint="$RUNNER_TEMP/pr-1017-$mode"
+            disk="$RUNNER_TEMP/pr-1017-$mode.dmg"
+            mkdir -p "$mountpoint"
+            hdiutil create -quiet -size 256m -fs "$filesystem" -volname "PR1017-$mode" "$disk"
+            hdiutil attach -quiet -nobrowse -mountpoint "$mountpoint" "$disk"
+            trap 'hdiutil detach -quiet "$mountpoint"' EXIT
+            diskutil info "$mountpoint" | grep -E 'File System Personality|Type \(Bundle\)|Name \(User Visible\)'
+            (cd pr-head && python "$workspace/.github/evidence/pr-1017-native-collision.py" "$mountpoint/probe" "$mode")
+            hdiutil detach -quiet "$mountpoint"
+            trap - EXIT
+          done
+      - name: Restore both orders on Windows and verify non-replacing rename
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-Volume -DriveLetter ([System.IO.Path]::GetPathRoot($env:RUNNER_TEMP)[0]) |
+            Select-Object DriveLetter, FileSystem, FileSystemType | Format-List
+          $probe = Join-Path $PWD '.github/evidence/pr-1017-native-collision.py'
+          Set-Location pr-head
+          python $probe (Join-Path $env:RUNNER_TEMP 'pr-1017-native-probe') insensitive
